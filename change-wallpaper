@@ -1,0 +1,460 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  change-wallpaper IMAGE [fit]
+  change-wallpaper VIDEO.mp4
+  change-wallpaper --frame-mode VIDEO.mp4 [tps] [fit]
+  change-wallpaper --random [DIR] [fit]
+  change-wallpaper --stop
+
+Examples:
+  ./change-wallpaper ~/Pictures/wallpaper.jpeg
+  ./change-wallpaper ~/Videos/wallpaper.mp4
+  ./change-wallpaper --frame-mode ~/Videos/wallpaper.mp4 2 zoom
+  ./change-wallpaper --random ~/Pictures zoom
+  ./change-wallpaper --stop
+
+For video wallpapers:
+  Normal MP4 mode uses xwinwrap + mpv for real video playback.
+  Set WALLPAPER_FPS=15 or WALLPAPER_SCALE=1280:-2 to reduce CPU/GPU use.
+  Set WALLPAPER_PAUSE_FULLSCREEN=0 to keep animating behind fullscreen windows.
+  Frame mode changes Cinnamon's wallpaper setting repeatedly. It is slow and
+  mainly useful for testing; 1-3 tps is usually the practical limit.
+  Press Ctrl+C to stop foreground video playback.
+
+Fit options commonly supported by Cinnamon:
+  none, wallpaper, centered, scaled, stretched, zoom, spanned
+EOF
+}
+
+die() {
+  printf 'change-wallpaper: %s\n' "$*" >&2
+  exit 1
+}
+
+command_exists() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+abs_path() {
+  local path=$1
+
+  if command_exists realpath; then
+    realpath -- "$path"
+  else
+    case "$path" in
+      /*) printf '%s\n' "$path" ;;
+      *) printf '%s/%s\n' "$PWD" "$path" ;;
+    esac
+  fi
+}
+
+pick_random_image() {
+  local dir=$1
+
+  [[ -d "$dir" ]] || die "directory not found: $dir"
+
+  find "$dir" -maxdepth 1 -type f \( \
+    -iname '*.jpg' -o \
+    -iname '*.jpeg' -o \
+    -iname '*.png' -o \
+    -iname '*.webp' -o \
+    -iname '*.bmp' \
+  \) | shuf -n 1
+}
+
+is_mp4() {
+  case "${1,,}" in
+    *.mp4) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+normalize_tps() {
+  local tps=${1:-2}
+
+  [[ "$tps" =~ ^[0-9]+$ ]] || die "tps must be a whole number from 1 to 30"
+
+  if (( tps < 1 )); then
+    tps=1
+  elif (( tps > 30 )); then
+    tps=30
+  fi
+
+  printf '%s\n' "$tps"
+}
+
+stop_video_wallpaper() {
+  if command_exists pkill; then
+    pkill -f 'mpv .*--title=change-wallpaper-video' 2>/dev/null || true
+    pkill -f 'xwinwrap .*change-wallpaper-video' 2>/dev/null || true
+    pkill -f 'change-wallpaper.*monitor_fullscreen_pause' 2>/dev/null || true
+  fi
+}
+
+cache_key() {
+  local path=$1
+  local identity=$path
+
+  if command_exists stat; then
+    identity="$path:$(stat -c '%s:%Y' "$path")"
+  fi
+
+  if command_exists sha256sum; then
+    printf '%s' "$identity" | sha256sum | awk '{print $1}'
+  else
+    basename "$path" | tr -cd '[:alnum:]_.-'
+  fi
+}
+
+video_cache_dir() {
+  local video_path=$1
+  local tps=$2
+  local cache_root=${XDG_CACHE_HOME:-$HOME/.cache}
+
+  printf '%s/change-wallpaper/%s-%stps\n' "$cache_root" "$(cache_key "$video_path")" "$tps"
+}
+
+extract_video_frames() {
+  local video_path=$1
+  local tps=$2
+  local frame_dir=$3
+
+  command_exists ffmpeg || die "ffmpeg is required for MP4 input"
+  mkdir -p "$frame_dir"
+
+  if find "$frame_dir" -maxdepth 1 -type f -name 'frame-*.jpg' | grep -q .; then
+    return 0
+  fi
+
+  printf 'Extracting frames to: %s\n' "$frame_dir" >&2
+  ffmpeg -hide_banner -loglevel error -i "$video_path" -vf "fps=$tps" -q:v 3 "$frame_dir/frame-%06d.jpg"
+}
+
+set_wallpaper() {
+  local image_path=$1
+  local fit=$2
+  local image_uri desktop
+
+  image_uri="file://$image_path"
+  desktop=${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-}}
+
+  if command_exists gsettings; then
+    case "$desktop" in
+      *Cinnamon*|*cinnamon*)
+        set_gsettings_wallpaper org.cinnamon.desktop.background "$image_path" "$image_uri" "$fit"
+        ;;
+      *MATE*|*mate*)
+        set_gsettings_wallpaper org.mate.background "$image_path" "$image_uri" "$fit"
+        ;;
+      *GNOME*|*gnome*|*Unity*|*unity*)
+        set_gsettings_wallpaper org.gnome.desktop.background "$image_path" "$image_uri" "$fit"
+        ;;
+      *)
+        if gsettings list-schemas | grep -qx 'org.cinnamon.desktop.background'; then
+          set_gsettings_wallpaper org.cinnamon.desktop.background "$image_path" "$image_uri" "$fit"
+        elif gsettings list-schemas | grep -qx 'org.gnome.desktop.background'; then
+          set_gsettings_wallpaper org.gnome.desktop.background "$image_path" "$image_uri" "$fit"
+        elif ! set_xfce_wallpaper "$image_path"; then
+          die "unsupported desktop: ${desktop:-unknown}"
+        fi
+        ;;
+    esac
+  elif ! set_xfce_wallpaper "$image_path"; then
+    die "neither gsettings nor xfconf-query is available"
+  fi
+}
+
+animate_video_wallpaper() {
+  local video_path=$1
+  local tps=$2
+  local fit=$3
+  local frame_dir delay frame frame_count
+
+  tps=$(normalize_tps "$tps")
+  frame_dir=$(video_cache_dir "$video_path" "$tps")
+  delay=$(awk -v tps="$tps" 'BEGIN { printf "%.6f", 1 / tps }')
+
+  extract_video_frames "$video_path" "$tps" "$frame_dir"
+  frame_count=$(find "$frame_dir" -maxdepth 1 -type f -name 'frame-*.jpg' | wc -l)
+  (( frame_count > 0 )) || die "no frames were extracted from: $video_path"
+
+  printf 'Animating %s frames at %s tps. Press Ctrl+C to stop.\n' "$frame_count" "$tps"
+
+  while true; do
+    while IFS= read -r frame; do
+      set_wallpaper "$frame" "$fit"
+      sleep "$delay"
+    done < <(find "$frame_dir" -maxdepth 1 -type f -name 'frame-*.jpg' | sort)
+  done
+}
+
+play_video_wallpaper() {
+  local video_path=$1
+  local status
+
+  command_exists xwinwrap || die "xwinwrap is required for real MP4 wallpaper playback"
+  command_exists mpv || die "mpv is required for real MP4 wallpaper playback"
+
+  if [[ "${XDG_SESSION_TYPE:-x11}" != "x11" ]]; then
+    die "xwinwrap video wallpaper requires an X11 session"
+  fi
+
+  stop_video_wallpaper
+  printf 'Playing video wallpaper with xwinwrap + mpv. Press Ctrl+C to stop.\n'
+
+  run_xwinwrap_video "$video_path" -fs -fdt -ni -b -nf -un && return 0
+  status=$?
+  (( status == 130 || status == 143 )) && exit "$status"
+
+  die "xwinwrap could not create a wallpaper window"
+}
+
+run_xwinwrap_video() {
+  local video_path=$1
+  local fps=${WALLPAPER_FPS:-24}
+  local scale=${WALLPAPER_SCALE:-}
+  local vf="fps=$fps"
+  local control_dir control_socket monitor_pid status
+
+  [[ "$fps" =~ ^[0-9]+$ ]] || die "WALLPAPER_FPS must be a whole number"
+  if (( fps < 1 )); then
+    fps=1
+  elif (( fps > 60 )); then
+    fps=60
+  fi
+
+  if [[ -n "$scale" ]]; then
+    vf="$vf,scale=$scale"
+  fi
+
+  shift
+
+  control_dir=$(mktemp -d "${TMPDIR:-/tmp}/change-wallpaper.XXXXXX")
+  control_socket="$control_dir/mpv.sock"
+
+  if [[ "${WALLPAPER_PAUSE_FULLSCREEN:-1}" != 0 ]]; then
+    monitor_fullscreen_pause "$control_socket" &
+    monitor_pid=$!
+  else
+    monitor_pid=
+  fi
+
+  local volume_arg="--no-audio"
+  local vol=${WALLPAPER_VOLUME:-0}
+  if (( vol > 0 )); then
+    volume_arg="--volume=$vol"
+  fi
+
+  local loop_arg="--loop-file=inf"
+  if [[ "${WALLPAPER_LOOP:-1}" == 0 ]]; then
+    loop_arg="--loop-file=no"
+  fi
+
+  local speed_arg="--speed=${WALLPAPER_SPEED:-1.0}"
+
+  xwinwrap "$@" -- \
+    sh -c 'mpv --wid="$1" \
+      --title=change-wallpaper-video \
+      --input-ipc-server="$3" \
+      --no-config \
+      '"$volume_arg"' \
+      '"$loop_arg"' \
+      '"$speed_arg"' \
+      --panscan=1 \
+      --hwdec=auto-safe \
+      --vd-lavc-dr=yes \
+      --vd-lavc-threads=2 \
+      --cache=no \
+      --demuxer-max-bytes=16MiB \
+      --demuxer-max-back-bytes=0 \
+      --no-osc \
+      --osd-level=0 \
+      --input-default-bindings=no \
+      --input-vo-keyboard=no \
+      --cursor-autohide=always \
+      --vf="$4" \
+      --really-quiet \
+      "$2"' \
+      sh WID "$video_path" "$control_socket" "$vf"
+  status=$?
+
+  if [[ -n "$monitor_pid" ]]; then
+    kill "$monitor_pid" 2>/dev/null || true
+    wait "$monitor_pid" 2>/dev/null || true
+  fi
+
+  rm -rf "$control_dir"
+
+  return "$status"
+}
+
+screen_geometry() {
+  if command_exists xrandr; then
+    xrandr --current | awk '/ connected primary/ {print $4; exit} / connected/ {print $3; exit}'
+  else
+    printf '1920x1080+0+0\n'
+  fi
+}
+
+monitor_fullscreen_pause() {
+  local control_socket=$1
+  local last_state=
+  local next_state
+
+  while true; do
+    if active_window_is_fullscreen; then
+      next_state=yes
+    else
+      next_state=no
+    fi
+
+    if [[ "$next_state" != "$last_state" ]]; then
+      send_mpv_pause "$control_socket" "$next_state" || true
+      last_state=$next_state
+    fi
+
+    sleep "${WALLPAPER_PAUSE_POLL:-1}"
+  done
+}
+
+send_mpv_pause() {
+  local control_socket=$1
+  local pause_state=$2
+
+  command_exists nc || return 1
+  [[ -S "$control_socket" ]] || return 1
+
+  printf '{"command":["set_property","pause",%s]}\n' "$pause_state" | nc -U -N "$control_socket" >/dev/null 2>&1
+}
+
+active_window_is_fullscreen() {
+  local active_window
+
+  command_exists xprop || return 1
+
+  active_window=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk -F'window id # ' '{print $2}')
+  [[ -n "$active_window" && "$active_window" != "0x0" ]] || return 1
+
+  xprop -id "$active_window" _NET_WM_STATE 2>/dev/null | grep -q '_NET_WM_STATE_FULLSCREEN'
+}
+
+set_gsettings_wallpaper() {
+  local schema=$1
+  local image_path=$2
+  local image_uri=$3
+  local fit=$4
+  local keys
+
+  if [[ "${GSETTINGS_SCHEMA:-}" != "$schema" ]]; then
+    keys=$(gsettings list-keys "$schema")
+    GSETTINGS_SCHEMA=$schema
+    GSETTINGS_PICTURE_KEY=
+    GSETTINGS_HAS_DARK=0
+    GSETTINGS_HAS_OPTIONS=0
+
+    if grep -qx 'picture-uri' <<< "$keys"; then
+      GSETTINGS_PICTURE_KEY=picture-uri
+    elif grep -qx 'picture-filename' <<< "$keys"; then
+      GSETTINGS_PICTURE_KEY=picture-filename
+    fi
+
+    if grep -qx 'picture-uri-dark' <<< "$keys"; then
+      GSETTINGS_HAS_DARK=1
+    fi
+
+    if grep -qx 'picture-options' <<< "$keys"; then
+      GSETTINGS_HAS_OPTIONS=1
+    fi
+  fi
+
+  if [[ "${GSETTINGS_PICTURE_KEY:-}" == "picture-uri" ]]; then
+    gsettings set "$schema" picture-uri "$image_uri"
+  elif [[ "${GSETTINGS_PICTURE_KEY:-}" == "picture-filename" ]]; then
+    gsettings set "$schema" picture-filename "$image_path"
+  else
+    return 1
+  fi
+
+  if [[ "${GSETTINGS_HAS_DARK:-0}" == 1 ]]; then
+    gsettings set "$schema" picture-uri-dark "$image_uri"
+  fi
+
+  if [[ "${GSETTINGS_HAS_OPTIONS:-0}" == 1 ]]; then
+    gsettings set "$schema" picture-options "$fit"
+  fi
+}
+
+set_xfce_wallpaper() {
+  local image_path=$1
+  local props
+
+  command_exists xfconf-query || return 1
+
+  props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' || true)
+  [[ -n "$props" ]] || return 1
+
+  while IFS= read -r prop; do
+    xfconf-query -c xfce4-desktop -p "$prop" -s "$image_path"
+  done <<< "$props"
+}
+
+main() {
+  local image_arg fit image_path tps
+
+  [[ $# -gt 0 ]] || {
+    usage
+    exit 0
+  }
+
+  if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+  fi
+
+  if [[ "${1:-}" == "--stop" ]]; then
+    stop_video_wallpaper
+    printf 'Stopped video wallpaper processes if any were running.\n'
+    exit 0
+  fi
+
+  if [[ "${1:-}" == "--frame-mode" ]]; then
+    [[ $# -ge 2 ]] || die "--frame-mode requires an MP4 file"
+    image_path=$(abs_path "$2")
+    [[ -f "$image_path" ]] || die "image not found: $image_path"
+    is_mp4 "$image_path" || die "--frame-mode requires an MP4 file"
+    tps=${3:-2}
+    fit=${4:-zoom}
+    animate_video_wallpaper "$image_path" "$tps" "$fit"
+    exit 0
+  fi
+
+  fit=${2:-zoom}
+
+  if [[ "${1:-}" == "--random" ]]; then
+    image_arg=$(pick_random_image "${2:-$HOME/Pictures}")
+    [[ -n "$image_arg" ]] || die "no supported images found"
+    fit=${3:-zoom}
+  else
+    image_arg=$1
+  fi
+
+  image_path=$(abs_path "$image_arg")
+  [[ -f "$image_path" ]] || die "image not found: $image_path"
+
+  if is_mp4 "$image_path"; then
+    if [[ "${2:-}" =~ ^[0-9]+$ ]]; then
+      printf 'Note: tps is ignored in normal MP4 mode. Use --frame-mode to test wallpaper-setting rates.\n' >&2
+    fi
+    play_video_wallpaper "$image_path"
+    exit 0
+  fi
+
+  set_wallpaper "$image_path" "$fit"
+  printf 'Wallpaper set to: %s\n' "$image_path"
+}
+
+main "$@"

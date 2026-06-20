@@ -1,0 +1,11 @@
+*.mp4
+*.mkv
+*.webm
+*.avi
+__pycache__/
+*.pyc
+wallpaper-studio/node_modules/
+wallpaper-studio/dist/
+wallpaper-studio/src-tauri/target/
+.env
+.DS_Store

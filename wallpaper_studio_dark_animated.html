@@ -1,0 +1,333 @@
+<div style="background: #0a0b0f; border-radius: var(--border-radius-lg); padding: 18px;">
+<div style="background: #11131a; border-radius: var(--border-radius-md); border: 0.5px solid #23262f; overflow: hidden; font-size: 13px; color: #e8e9ed;">
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 0.5px solid #23262f; background: linear-gradient(180deg, #14161e, #11131a);">
+  <div style="width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #7f77dd, #534ab7); display:flex; align-items:center; justify-content:center;">
+    <i class="ti ti-video" style="font-size: 15px; color: #fff;" aria-hidden="true"></i>
+  </div>
+  <span style="font-weight: 500; font-size: 14px; color: #fff;">Wallpaper studio</span>
+  <span style="font-size: 11px; color: #6b6f7d; border: 0.5px solid #2a2d38; padding: 1px 7px; border-radius: 5px;">X11</span>
+  <div style="flex: 1;"></div>
+
+  <button id="importBtn" style="display: flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; background: #1a1d27; border: 0.5px solid #2a2d38; color: #c9cbd4; border-radius: 8px; cursor:pointer; transition: all .15s;">
+    <i class="ti ti-folder-plus" style="font-size: 16px;" aria-hidden="true"></i>
+    Import file
+  </button>
+  <button id="urlBtn" style="display: flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; background: linear-gradient(135deg,#7f77dd,#534ab7); border: none; color: #fff; border-radius: 8px; cursor:pointer; transition: transform .12s;">
+    <i class="ti ti-link" style="font-size: 16px;" aria-hidden="true"></i>
+    Add from URL
+  </button>
+</div>
+
+<div id="urlBar" style="max-height: 0; overflow: hidden; transition: max-height .25s ease, padding .25s ease; background: #14161e; border-bottom: 0.5px solid #23262f;">
+  <div style="display:flex; gap: 8px; align-items: center; padding: 12px 16px;">
+    <i class="ti ti-link" style="font-size: 16px; color: #6b6f7d;" aria-hidden="true"></i>
+    <input id="urlInput" type="text" placeholder="Paste a YouTube or direct video URL" style="flex: 1; height: 32px; font-size: 13px; background:#0d0e13; border:0.5px solid #2a2d38; color:#e8e9ed; border-radius:7px; padding: 0 10px;" />
+    <span id="urlHint" style="font-size: 11px; color: #6b6f7d; white-space: nowrap; display:flex; align-items:center; gap:5px;">
+      <i id="urlHintIcon" class="ti ti-point" style="font-size: 12px;" aria-hidden="true"></i>
+      awaiting input
+    </span>
+    <button style="padding: 6px 12px; font-size: 13px; background:#1a1d27; border:0.5px solid #2a2d38; color:#c9cbd4; border-radius:7px; cursor:pointer;">Cancel</button>
+    <button style="padding: 6px 14px; font-size: 13px; background: linear-gradient(135deg,#1d9e75,#0f6e56); border:none; color:#fff; border-radius:7px; cursor:pointer;">Fetch</button>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0,1fr) 252px;">
+
+  <div style="border-right: 0.5px solid #23262f; min-height: 440px; display: flex; flex-direction: column;">
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-bottom: 0.5px solid #23262f;">
+      <i class="ti ti-search" style="font-size: 15px; color: #6b6f7d;" aria-hidden="true"></i>
+      <input type="text" placeholder="Filter library" style="flex: 1; height: 26px; font-size: 12px; background:transparent; border:none; color:#c9cbd4;" />
+      <span style="font-size: 11px; color: #6b6f7d;">6 videos</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; padding: 14px 16px; flex: 1;">
+
+      <div class="card" data-name="Neon city loop" data-src="local file · 1080p · 24 MB" data-color="7f77dd" data-icon="ti-building-skyscraper" data-active="1" style="border-radius: 10px; overflow: hidden; cursor: pointer; background: #14161e; border: 1.5px solid #534ab7; box-shadow: 0 0 0 3px rgba(83,74,183,0.18); transition: all .18s;">
+        <div class="thumb" style="position: relative; height: 92px; background: linear-gradient(120deg,#1a1430,#241a44,#16102a); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div class="scan" style="position:absolute; inset:0; background: repeating-linear-gradient(100deg, rgba(127,119,221,0.10) 0px, rgba(127,119,221,0.10) 2px, transparent 2px, transparent 16px); animation: drift 7s linear infinite;"></div>
+          <i class="ti ti-building-skyscraper" style="font-size: 26px; color: #cecbf6; position:relative; z-index:1;" aria-hidden="true"></i>
+          <div style="position: absolute; top: 6px; left: 6px; background: #1d9e75; color:#fff; font-size: 9px; padding: 2px 6px; border-radius: 5px; display:flex; align-items:center; gap:4px; box-shadow:0 0 8px rgba(29,158,117,0.6);">
+            <span class="livedot" style="width:5px; height:5px; border-radius:50%; background:#fff; display:inline-block; animation: pulse 1.4s ease-in-out infinite;"></span>
+            playing
+          </div>
+          <div style="position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px;">0:14</div>
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="margin: 0; font-weight: 500; font-size: 12px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Neon city loop</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: #8b8e9a;">local file · 24 MB</p>
+        </div>
+      </div>
+
+      <div class="card" data-name="Deep ocean drift" data-src="youtube · 1440p · 61 MB" data-color="378ADD" data-icon="ti-droplet" style="border-radius: 10px; overflow: hidden; cursor: pointer; background: #14161e; border: 1.5px solid #23262f; transition: all .18s;">
+        <div class="thumb" style="position: relative; height: 92px; background: linear-gradient(120deg,#0a1c2c,#0e2840,#081420); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div class="scan" style="position:absolute; inset:0; background: repeating-linear-gradient(95deg, rgba(55,138,221,0.12) 0px, rgba(55,138,221,0.12) 2px, transparent 2px, transparent 18px); animation: drift 9s linear infinite;"></div>
+          <i class="ti ti-droplet" style="font-size: 26px; color: #b5d4f4; position:relative; z-index:1;" aria-hidden="true"></i>
+          <div style="position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.55); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 5px;"><i class="ti ti-brand-youtube" style="font-size: 11px; vertical-align: -1px; color:#ff6b6b;" aria-hidden="true"></i></div>
+          <div style="position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px;">0:30</div>
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="margin: 0; font-weight: 500; font-size: 12px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Deep ocean drift</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: #8b8e9a;">youtube · 61 MB</p>
+        </div>
+      </div>
+
+      <div class="card" data-name="Rain on glass" data-src="local file · 4K · 88 MB" data-color="888780" data-icon="ti-cloud-rain" style="border-radius: 10px; overflow: hidden; cursor: pointer; background: #14161e; border: 1.5px solid #23262f; transition: all .18s;">
+        <div class="thumb" style="position: relative; height: 92px; background: linear-gradient(120deg,#15171c,#1c1f26,#0f1115); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div class="scan" style="position:absolute; inset:0; background: repeating-linear-gradient(80deg, rgba(180,178,169,0.10) 0px, rgba(180,178,169,0.10) 1px, transparent 1px, transparent 12px); animation: drift 5s linear infinite;"></div>
+          <i class="ti ti-cloud-rain" style="font-size: 26px; color: #b4b2a9; position:relative; z-index:1;" aria-hidden="true"></i>
+          <div style="position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px;">0:20</div>
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="margin: 0; font-weight: 500; font-size: 12px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Rain on glass</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: #8b8e9a;">local file · 88 MB</p>
+        </div>
+      </div>
+
+      <div class="card" data-name="Forest mist" data-src="wget source · 1080p · 41 MB" data-color="639922" data-icon="ti-trees" style="border-radius: 10px; overflow: hidden; cursor: pointer; background: #14161e; border: 1.5px solid #23262f; transition: all .18s;">
+        <div class="thumb" style="position: relative; height: 92px; background: linear-gradient(120deg,#0e1c08,#16280c,#0a1505); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div class="scan" style="position:absolute; inset:0; background: repeating-linear-gradient(110deg, rgba(99,153,34,0.14) 0px, rgba(99,153,34,0.14) 2px, transparent 2px, transparent 20px); animation: drift 8s linear infinite;"></div>
+          <i class="ti ti-trees" style="font-size: 26px; color: #c0dd97; position:relative; z-index:1;" aria-hidden="true"></i>
+          <div style="position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px;">0:25</div>
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="margin: 0; font-weight: 500; font-size: 12px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Forest mist</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: #8b8e9a;">wget · 41 MB</p>
+        </div>
+      </div>
+
+      <div class="card" data-name="Aurora slow pan" data-src="youtube · 1080p · 53 MB" data-color="1D9E75" data-icon="ti-aurora-borealis" style="border-radius: 10px; overflow: hidden; cursor: pointer; background: #14161e; border: 1.5px solid #23262f; transition: all .18s;">
+        <div class="thumb" style="position: relative; height: 92px; background: linear-gradient(120deg,#06231c,#0a3a2c,#041a14); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div class="scan" style="position:absolute; inset:0; background: repeating-linear-gradient(90deg, rgba(29,158,117,0.16) 0px, rgba(29,158,117,0.16) 2px, transparent 2px, transparent 22px); animation: drift 10s linear infinite;"></div>
+          <i class="ti ti-aurora-borealis" style="font-size: 26px; color: #9fe1cb; position:relative; z-index:1;" aria-hidden="true"></i>
+          <div style="position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.55); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 5px;"><i class="ti ti-brand-youtube" style="font-size: 11px; vertical-align: -1px; color:#ff6b6b;" aria-hidden="true"></i></div>
+          <div style="position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px;">0:40</div>
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="margin: 0; font-weight: 500; font-size: 12px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Aurora slow pan</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: #8b8e9a;">youtube · 53 MB</p>
+        </div>
+      </div>
+
+      <div id="addCard" style="border: 1.5px dashed #2a2d38; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #6b6f7d; cursor: pointer; min-height: 144px; transition: all .15s;">
+        <i class="ti ti-plus" style="font-size: 22px;" aria-hidden="true"></i>
+        <span style="font-size: 11px;">Add video</span>
+      </div>
+
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 0.5px solid #23262f; background: #0d0e13;">
+      <i class="ti ti-folder" style="font-size: 13px; color: #6b6f7d;" aria-hidden="true"></i>
+      <span style="font-size: 11px; color: #6b6f7d; font-family: var(--font-mono);">~/.local/share/wallpaper-studio</span>
+      <div style="flex: 1;"></div>
+      <span style="font-size: 11px; color: #6b6f7d;">268 MB used</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column;">
+
+    <div style="padding: 14px 16px; border-bottom: 0.5px solid #23262f;">
+      <p style="margin: 0 0 2px; font-size: 10px; color: #6b6f7d; text-transform: uppercase; letter-spacing: 0.04em;">Now selected</p>
+      <p id="selName" style="margin: 0; font-weight: 500; font-size: 14px; color:#fff;">Neon city loop</p>
+      <p id="selSrc" style="margin: 2px 0 0; font-size: 12px; color: #8b8e9a;">local file · 1080p · 24 MB</p>
+    </div>
+
+    <div style="padding: 12px 16px; border-bottom: 0.5px solid #23262f;">
+      <button id="playBtn" style="width:100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; font-size: 13px; border:none; border-radius: 9px; cursor:pointer; background: linear-gradient(135deg,#e24b4a,#a32d2d); color:#fff; box-shadow: 0 0 16px rgba(226,75,74,0.35); transition: all .15s;">
+        <i class="ti ti-player-stop" style="font-size: 15px;" aria-hidden="true"></i>
+        Stop wallpaper
+      </button>
+    </div>
+
+    <div style="padding: 16px 16px; display: flex; flex-direction: column; gap: 18px; flex: 1;">
+
+      <div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 7px;">
+          <label style="font-size: 12px; color: #a8abb5;">Target FPS</label>
+          <span id="fpsOut" style="font-size: 12px; font-weight: 500; color:#cecbf6;">30</span>
+        </div>
+        <input id="fps" type="range" min="15" max="60" step="1" value="30" style="width: 100%; accent-color: #7f77dd;" />
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 7px;">
+          <label style="font-size: 12px; color: #a8abb5;">Render scale</label>
+          <span id="scaleOut" style="font-size: 12px; font-weight: 500; color:#cecbf6;">100%</span>
+        </div>
+        <input id="scale" type="range" min="25" max="100" step="5" value="100" style="width: 100%; accent-color: #7f77dd;" />
+      </div>
+
+      <div style="height: 0.5px; background: #23262f;"></div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <p style="margin: 0; font-size: 12px; color:#e8e9ed;">Pause on fullscreen</p>
+          <p style="margin: 1px 0 0; font-size: 11px; color: #6b6f7d;">Resume when not fullscreen</p>
+        </div>
+        <label id="fsLabel" style="position: relative; display: inline-block; width: 36px; height: 21px; flex-shrink: 0; cursor:pointer;">
+          <input id="fsToggle" type="checkbox" checked style="opacity: 0; width: 0; height: 0;" />
+          <span id="fsTrack" style="position: absolute; inset: 0; background: linear-gradient(135deg,#1d9e75,#0f6e56); border-radius: 11px; transition: .15s;"></span>
+          <span id="fsThumb" style="position: absolute; top: 2px; left: 17px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 3px rgba(0,0,0,0.4);"></span>
+        </label>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <p style="margin: 0; font-size: 12px; color:#e8e9ed;">Loop playback</p>
+          <p style="margin: 1px 0 0; font-size: 11px; color: #6b6f7d;">Restart video when it ends</p>
+        </div>
+        <label style="position: relative; display: inline-block; width: 36px; height: 21px; flex-shrink: 0;">
+          <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;" />
+          <span style="position: absolute; inset: 0; background: linear-gradient(135deg,#1d9e75,#0f6e56); border-radius: 11px;"></span>
+          <span style="position: absolute; top: 2px; left: 17px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);"></span>
+        </label>
+      </div>
+
+      <div style="height: 0.5px; background: #23262f;"></div>
+
+      <div style="display: flex; align-items: center; gap: 7px; font-size: 11px; color: #6b6f7d;">
+        <span id="engineDot" style="width:7px; height:7px; border-radius:50%; background:#1d9e75; box-shadow:0 0 8px rgba(29,158,117,0.7); animation: pulse 1.6s ease-in-out infinite; display:inline-block;"></span>
+        <span id="engineStatus">xwinwrap + mpv active on :0</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; padding: 12px 16px; border-top: 0.5px solid #23262f;">
+      <button style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 12px; background:#1a1d27; border: 0.5px solid #2a2d38; color:#c9cbd4; border-radius: 7px; cursor:pointer;">
+        <i class="ti ti-folder-open" style="font-size: 14px;" aria-hidden="true"></i>
+        Reveal
+      </button>
+      <button style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 12px; color: #f09595; border:0.5px solid #5c2424; background:#1c1213; border-radius: 7px; cursor:pointer;">
+        <i class="ti ti-trash" style="font-size: 14px;" aria-hidden="true"></i>
+        Remove
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<style>
+@keyframes drift {
+  0% { transform: translateX(0) translateY(0); }
+  100% { transform: translateX(-40px) translateY(-20px); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+.card:hover { border-color: #44485a !important; transform: translateY(-2px); }
+#addCard:hover { border-color: #534ab7 !important; color: #cecbf6 !important; background: rgba(83,74,183,0.06); }
+#importBtn:hover { background: #20232e; border-color: #3a3e4d; }
+#urlBtn:hover { transform: translateY(-1px); }
+#playBtn:hover { transform: translateY(-1px); }
+</style>
+
+<script>
+const fps = document.getElementById('fps');
+const fpsOut = document.getElementById('fpsOut');
+fps.addEventListener('input', () => fpsOut.textContent = fps.value);
+
+const scale = document.getElementById('scale');
+const scaleOut = document.getElementById('scaleOut');
+scale.addEventListener('input', () => scaleOut.textContent = scale.value + '%');
+
+const fsToggle = document.getElementById('fsToggle');
+const fsTrack = document.getElementById('fsTrack');
+const fsThumb = document.getElementById('fsThumb');
+function syncToggle(){
+  if(fsToggle.checked){
+    fsTrack.style.background = 'linear-gradient(135deg,#1d9e75,#0f6e56)';
+    fsThumb.style.left = '17px';
+  } else {
+    fsTrack.style.background = '#2a2d38';
+    fsThumb.style.left = '2px';
+  }
+}
+document.getElementById('fsLabel').addEventListener('click', () => { fsToggle.checked = !fsToggle.checked; syncToggle(); });
+
+const urlBtn = document.getElementById('urlBtn');
+const urlBar = document.getElementById('urlBar');
+const urlInput = document.getElementById('urlInput');
+const urlHint = document.getElementById('urlHint');
+const urlHintIcon = document.getElementById('urlHintIcon');
+let urlOpen = false;
+urlBtn.addEventListener('click', () => {
+  urlOpen = !urlOpen;
+  urlBar.style.maxHeight = urlOpen ? '60px' : '0';
+});
+urlInput.addEventListener('input', () => {
+  const v = urlInput.value.toLowerCase();
+  if (v.includes('youtube.com') || v.includes('youtu.be')) {
+    urlHint.lastChild.textContent = ' will use yt-dlp';
+    urlHint.style.color = '#9fe1cb';
+    urlHintIcon.style.color = '#1d9e75';
+  } else if (v.length > 0) {
+    urlHint.lastChild.textContent = ' will use wget';
+    urlHint.style.color = '#b5d4f4';
+    urlHintIcon.style.color = '#378ADD';
+  } else {
+    urlHint.lastChild.textContent = ' awaiting input';
+    urlHint.style.color = '#6b6f7d';
+    urlHintIcon.style.color = '#6b6f7d';
+  }
+});
+
+const cards = document.querySelectorAll('.card');
+const selName = document.getElementById('selName');
+const selSrc = document.getElementById('selSrc');
+const playBtn = document.getElementById('playBtn');
+const engineStatus = document.getElementById('engineStatus');
+const engineDot = document.getElementById('engineDot');
+
+function clearPlayingBadges(){
+  document.querySelectorAll('.card .thumb div').forEach(el=>{
+    if(el.textContent.trim() === 'playing'){ el.remove(); }
+  });
+}
+
+function setPlayingUI(isPlaying){
+  if(isPlaying){
+    playBtn.style.background = 'linear-gradient(135deg,#e24b4a,#a32d2d)';
+    playBtn.style.boxShadow = '0 0 16px rgba(226,75,74,0.35)';
+    playBtn.innerHTML = '<i class="ti ti-player-stop" style="font-size:15px" aria-hidden="true"></i> Stop wallpaper';
+    engineStatus.textContent = 'xwinwrap + mpv active on :0';
+    engineDot.style.background = '#1d9e75';
+    engineDot.style.boxShadow = '0 0 8px rgba(29,158,117,0.7)';
+  } else {
+    playBtn.style.background = 'linear-gradient(135deg,#7f77dd,#534ab7)';
+    playBtn.style.boxShadow = '0 0 16px rgba(83,74,183,0.3)';
+    playBtn.innerHTML = '<i class="ti ti-player-play" style="font-size:15px" aria-hidden="true"></i> Set as wallpaper';
+    engineStatus.textContent = 'engine idle';
+    engineDot.style.background = '#5f5e5a';
+    engineDot.style.boxShadow = 'none';
+  }
+}
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    cards.forEach(c => {
+      c.style.border = '1.5px solid #23262f';
+      c.style.boxShadow = 'none';
+    });
+    const hex = card.dataset.color;
+    card.style.border = '1.5px solid #' + hex;
+    card.style.boxShadow = '0 0 0 3px ' + hexToRgba(hex, 0.18);
+    selName.textContent = card.dataset.name;
+    selSrc.textContent = card.dataset.src;
+    setPlayingUI(false);
+  });
+});
+
+function hexToRgba(hex, a){
+  const r = parseInt(hex.substring(0,2),16);
+  const g = parseInt(hex.substring(2,4),16);
+  const b = parseInt(hex.substring(4,6),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+
+playBtn.addEventListener('click', () => {
+  const isStopState = playBtn.textContent.trim().toLowerCase().includes('stop');
+  setPlayingUI(!isStopState);
+});
+</script>

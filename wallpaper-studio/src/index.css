@@ -1,0 +1,128 @@
+:root {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --border-radius-lg: 12px;
+  --border-radius-md: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #0a0b0f;
+  color: #e8e9ed;
+  font-family: 'Inter', sans-serif;
+  user-select: none;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2d38;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3e4d;
+}
+
+/* Animations */
+@keyframes drift {
+  0% { transform: translateX(0) translateY(0); }
+  100% { transform: translateX(-40px) translateY(-20px); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* Utility Classes */
+.card-hover-effect {
+  transition: all .18s ease;
+}
+.card-hover-effect:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+.card-hover-effect:active {
+  transform: translateY(0px);
+}
+
+.add-card-hover {
+  transition: all .15s ease;
+}
+.add-card-hover:hover {
+  border-color: #534ab7 !important;
+  color: #cecbf6 !important;
+  background: rgba(83,74,183,0.06);
+}
+
+.btn-hover {
+  transition: all .15s ease;
+}
+.btn-hover:hover {
+  background: #20232e;
+  border-color: #3a3e4d;
+}
+
+.primary-btn-hover {
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.primary-btn-hover:hover {
+  transform: translateY(-1px);
+}
+.primary-btn-hover:active {
+  transform: translateY(1px);
+}
+
+input:focus, button:focus {
+  outline: none;
+}
+
+/* Custom Slider */
+.custom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #2a2d38;
+  border-radius: 3px;
+  outline: none;
+}
+.custom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform 0.1s;
+}
+.custom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+.custom-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform 0.1s;
+}
+.custom-slider::-moz-range-thumb:hover {
+  transform: scale(1.15);
+}
